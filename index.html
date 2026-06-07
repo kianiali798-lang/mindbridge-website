@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#f5f2ec"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>MindBridge</title>
+<link rel="manifest" href="manifest.json"/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Mulish:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f5f2ec;--bg2:#edeae2;--bg3:#e2ddd4;
+  --sage:#6b7c6e;--sage2:#8a9e8d;--sage3:#c4d4c7;--sageLight:rgba(107,124,110,.09);
+  --clay:#b07a5a;--good:#5ba08a;--warn:#e67e4d;
+  --text:#2a2a2a;--muted:#8a8070;--muted2:#b8b0a0;
+  --card:#ffffff;--border:#ddd8ce;
+  --r:16px;--r2:22px;--shadow:0 2px 12px rgba(0,0,0,.06);--shadow2:0 8px 32px rgba(0,0,0,.12);
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Mulish',sans-serif;overflow:hidden;font-size:15px}
+body{display:flex;flex-direction:column;max-width:430px;margin:0 auto}
+::-webkit-scrollbar{width:0}
+#app{height:100%;position:relative}
+
+/* SCREENS */
+.screen{display:none;position:absolute;inset:0;background:var(--bg);flex-direction:column;overflow:hidden}
+.screen.active{display:flex;z-index:10}
+.scroll-body{flex:1;overflow-y:auto;padding-bottom:96px}
+
+/* ONBOARDING */
+.ob-wrap{height:100%;display:flex;flex-direction:column}
+.ob-prog{height:3px;background:var(--bg3);flex-shrink:0}
+.ob-prog-bar{height:100%;background:var(--sage);transition:width .4s ease;border-radius:0 2px 2px 0}
+.ob-pages{flex:1;overflow:hidden;position:relative}
+.ob-page{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto;opacity:0;transform:translateX(32px);transition:.3s ease;pointer-events:none;padding-bottom:24px}
+.ob-page.active{opacity:1;transform:none;pointer-events:all}
+.ob-page.exit{opacity:0;transform:translateX(-32px)}
+.ob-hero{padding:56px 28px 24px;text-align:center}
+.ob-hero .ob-emoji{font-size:72px;display:block;margin-bottom:20px;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.ob-hero h1{font-family:'Fraunces',serif;font-size:29px;font-weight:300;line-height:1.2;color:var(--text);margin-bottom:10px}
+.ob-hero h1 em{color:var(--sage);font-style:normal;font-weight:500}
+.ob-hero p{font-size:14px;color:var(--muted);line-height:1.75;font-family:'Fraunces',serif;font-style:italic}
+.ob-sec{padding:0 22px 14px}
+.ob-lbl{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--sage);margin-bottom:9px;display:block}
+.ob-input{width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);padding:14px 18px;font-family:'Mulish',sans-serif;font-size:15px;color:var(--text);outline:none;transition:.2s}
+.ob-input:focus{border-color:var(--sage);box-shadow:0 0 0 3px rgba(107,124,110,.1)}
+.ob-input::placeholder{color:var(--muted2)}
+.ob-grid{display:flex;flex-direction:column;gap:8px}
+.ob-opt{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);padding:13px 16px;cursor:pointer;font-size:14px;font-weight:500;color:var(--muted);transition:.2s;display:flex;align-items:center;gap:12px}
+.ob-opt.on{border-color:var(--sage);background:var(--sageLight);color:var(--sage)}
+.ob-opt-icon{font-size:20px;flex-shrink:0;width:26px;text-align:center}
+.ob-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ob-chip{background:var(--card);border:1.5px solid var(--border);border-radius:30px;padding:9px 14px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:.2s;text-align:center}
+.ob-chip.on{border-color:var(--sage);background:var(--sageLight);color:var(--sage)}
+.ob-nav{display:flex;gap:10px;padding:14px 22px 0;flex-shrink:0}
+.ob-note{text-align:center;font-size:11px;color:var(--muted2);padding:8px 22px 0;line-height:1.5}
+
+/* BUTTONS */
+.btn{padding:15px 20px;border:none;border-radius:var(--r);font-family:'Mulish',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:.15s;flex:1}
+.btn:active{transform:scale(.97)}
+.btn-p{background:var(--sage);color:#fff}
+.btn-g{background:var(--bg2);color:var(--muted);flex:0 0 auto;padding:15px 18px}
+.btn-full{width:100%;flex:none}
+
+/* TOPBAR */
+.topbar{padding:50px 22px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:var(--bg)}
+.tbar-logo{font-family:'Fraunces',serif;font-size:21px;font-weight:400;color:var(--text);line-height:1}
+.tbar-logo span{color:var(--sage)}
+.tbar-logo small{font-size:11px;color:var(--muted);font-weight:400;display:block;margin-top:1px;font-style:italic}
+.tbar-badge{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:6px 13px;font-size:12px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:4px;box-shadow:var(--shadow)}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(245,242,236,.95);backdrop-filter:blur(18px);border-top:1px solid var(--border);display:flex;padding:8px 0 max(10px,env(safe-area-inset-bottom));z-index:200}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;padding:4px;transition:.2s}
+.nb-ic{font-size:19px;transition:.15s}
+.nb-lb{font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted2);transition:.2s}
+.nb.on .nb-lb{color:var(--sage)}
+.nb.on .nb-ic{transform:scale(1.12)}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:18px;margin-bottom:10px;box-shadow:var(--shadow)}
+.card-lbl{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:13px}
+
+/* MOOD */
+.mood-center{text-align:center;padding:6px 0 18px}
+.mood-face{font-size:52px;display:block;margin-bottom:2px;transition:.25s}
+.mood-num{font-family:'Fraunces',serif;font-size:46px;font-weight:300;color:var(--sage);line-height:1}
+.mood-desc{font-size:12px;color:var(--muted);margin-top:4px;font-style:italic;font-family:'Fraunces',serif;min-height:16px}
+.mood-track{margin:14px 0 6px;position:relative}
+.mood-slider{width:100%;-webkit-appearance:none;height:6px;border-radius:3px;outline:none;cursor:pointer;background:linear-gradient(to right,#7ec8a0 0%,#f0c878 50%,#e87a5a 100%)}
+.mood-slider::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--card);border:3px solid var(--sage);box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}
+.mood-lbs{display:flex;justify-content:space-between;font-size:10px;color:var(--muted2);padding:0 2px}
+
+/* SLEEP */
+.sleep-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.sl-btn{background:var(--bg2);border:1.5px solid var(--border);border-radius:14px;padding:10px 4px;text-align:center;cursor:pointer;transition:.2s}
+.sl-btn .si{font-size:18px;display:block;margin-bottom:2px}
+.sl-btn .st{font-size:11px;font-weight:600;color:var(--muted)}
+.sl-btn.on{border-color:var(--good);background:rgba(91,160,138,.08)}
+.sl-btn.on .st{color:var(--good)}
+.sq-row{display:flex;gap:6px;margin-top:10px}
+.sq-btn{flex:1;background:var(--bg2);border:1.5px solid var(--border);border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);transition:.2s}
+.sq-btn.on{border-color:var(--sage2);color:var(--sage);background:var(--sageLight)}
+
+/* WATER */
+.water-row{display:flex;align-items:center;gap:10px}
+.water-cups{display:flex;gap:5px;flex-wrap:wrap;flex:1}
+.wcup{width:30px;height:30px;border-radius:8px;background:var(--bg2);border:1.5px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:.2s}
+.wcup.full{background:rgba(91,160,138,.1);border-color:var(--good)}
+.water-lbl{font-family:'Fraunces',serif;font-size:15px;color:var(--muted);flex-shrink:0}
+
+/* PILLS */
+.pill-wrap{display:flex;flex-wrap:wrap;gap:6px}
+.pill{background:var(--bg2);border:1.5px solid var(--border);border-radius:30px;padding:6px 13px;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);transition:.2s;white-space:nowrap}
+.pill.on{border-color:var(--clay);background:rgba(176,122,90,.08);color:var(--clay)}
+.pill.dotted{border-style:dashed}
+
+/* NOTE */
+.note-ta{width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r);padding:12px 15px;font-family:'Mulish',sans-serif;font-size:14px;color:var(--text);resize:none;outline:none;transition:.2s;line-height:1.6;min-height:68px}
+.note-ta:focus{border-color:var(--sage);background:var(--card)}
+.note-ta::placeholder{color:var(--muted2)}
+
+/* DONE STATE */
+.done-wrap{display:flex;flex-direction:column;align-items:center;padding:48px 24px 24px;text-align:center}
+.done-wrap .de{font-size:60px;margin-bottom:14px;animation:pop .4s ease}
+@keyframes pop{0%{transform:scale(.5)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+.done-wrap h3{font-family:'Fraunces',serif;font-size:24px;font-weight:400;margin-bottom:8px}
+.done-wrap p{font-size:13px;color:var(--muted);line-height:1.7;font-family:'Fraunces',serif;font-style:italic;max-width:280px}
+
+/* DASHBOARD */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.stat-t{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:16px;box-shadow:var(--shadow)}
+.stat-v{font-family:'Fraunces',serif;font-size:30px;font-weight:300;color:var(--sage);line-height:1}
+.stat-n{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.stat-c{font-size:10px;color:var(--muted2);margin-top:2px}
+.week-strip{display:flex;gap:3px}
+.wd{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.wd-n{font-size:9px;font-weight:700;text-transform:uppercase;color:var(--muted2);letter-spacing:.3px}
+.wd-d{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;background:var(--bg2);border:1.5px solid var(--border)}
+.wd-d.has{border-color:var(--sage3)}
+.wd-d.today{border-color:var(--sage);box-shadow:0 0 0 3px rgba(107,124,110,.18)}
+.wd-s{font-size:9px;color:var(--muted2);font-weight:600}
+.chart-box{height:130px;margin-top:8px;position:relative}
+canvas.ch{width:100%;height:100%;display:block}
+.insight-box{background:linear-gradient(135deg,rgba(107,124,110,.07),rgba(91,160,138,.04));border:1px solid rgba(107,124,110,.18);border-radius:var(--r2);padding:16px;margin-bottom:10px}
+.insight-tag{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--sage);margin-bottom:7px}
+.insight-txt{font-size:13px;line-height:1.75;color:#444;font-family:'Fraunces',serif;font-style:italic}
+
+/* JOURNAL */
+.je{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:16px;margin-bottom:9px;cursor:pointer;box-shadow:var(--shadow);transition:.15s}
+.je:active{transform:scale(.99)}
+.je-date{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:6px}
+.je-title{font-family:'Fraunces',serif;font-size:17px;font-weight:400;color:var(--text);margin-bottom:5px}
+.je-preview{font-size:12px;color:var(--muted);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:italic;font-family:'Fraunces',serif}
+.je-empty{text-align:center;padding:60px 24px}
+.je-empty .jee{font-size:48px;margin-bottom:14px}
+.je-empty p{font-size:13px;color:var(--muted);line-height:1.6;font-style:italic;font-family:'Fraunces',serif}
+
+/* ANALYTICS */
+.atabs{display:flex;gap:7px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px}
+.atabs::-webkit-scrollbar{display:none}
+.atab{background:var(--bg2);border:1.5px solid var(--border);border-radius:30px;padding:7px 15px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;transition:.2s;flex-shrink:0}
+.atab.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.achart{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:18px;margin-bottom:10px;box-shadow:var(--shadow)}
+.achart h3{font-family:'Fraunces',serif;font-size:17px;font-weight:400;margin-bottom:3px}
+.achart p{font-size:11px;color:var(--muted);margin-bottom:14px}
+.chart-area{height:140px;position:relative}
+
+/* REPORT */
+.rpt-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:22px;margin-bottom:10px;box-shadow:var(--shadow)}
+.rpt-hdr{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1.5px solid var(--bg3)}
+.rpt-logo-box{width:42px;height:42px;background:var(--sage);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.rpt-ttl{font-family:'Fraunces',serif;font-size:17px;font-weight:500}
+.rpt-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.rrow{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--bg2)}
+.rrow:last-child{border-bottom:none}
+.rk{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);flex-shrink:0;margin-right:10px}
+.rv{font-size:13px;color:var(--text);font-weight:500;text-align:right;max-width:62%}
+.rsec{font-family:'Fraunces',serif;font-size:13px;font-weight:500;color:var(--sage);margin:12px 0 7px;padding-top:10px;border-top:1px solid var(--bg3)}
+.rpattern{background:var(--bg2);border-left:3px solid var(--sage);border-radius:0 10px 10px 0;padding:12px 16px;font-size:13px;line-height:1.8;color:#555;font-family:'Fraunces',serif;font-style:italic;margin-top:6px}
+
+/* CHAT */
+.chat-fab{position:fixed;bottom:80px;right:18px;width:50px;height:50px;background:var(--sage);border-radius:50%;border:none;cursor:pointer;box-shadow:0 4px 18px rgba(107,124,110,.4);display:flex;align-items:center;justify-content:center;font-size:20px;z-index:300;transition:.2s}
+.chat-fab:active{transform:scale(.9)}
+.chat-overlay{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:350;opacity:0;transition:.3s;pointer-events:none}
+.chat-overlay.show{opacity:1;pointer-events:all}
+.chat-panel{position:fixed;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);width:100%;max-width:430px;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.13);z-index:400;transition:.35s cubic-bezier(.4,0,.2,1);max-height:76vh;display:flex;flex-direction:column}
+.chat-panel.open{transform:translateX(-50%) translateY(0)}
+.chat-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:10px auto 0;flex-shrink:0}
+.chat-hdr{padding:11px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-shrink:0}
+.chat-avatar{width:32px;height:32px;background:var(--sage3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;margin-right:9px}
+.chat-name{font-weight:700;font-size:14px}
+.chat-stat{font-size:10px;color:var(--good);font-weight:700;margin-top:1px}
+.chat-close{background:var(--bg2);border:none;width:27px;height:27px;border-radius:50%;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:9px}
+.chat-msgs::-webkit-scrollbar{width:0}
+.cmsg{max-width:84%;padding:10px 14px;border-radius:18px;font-size:13px;line-height:1.5;animation:msgin .2s ease}
+@keyframes msgin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cmsg.bot{background:var(--bg2);border-radius:4px 18px 18px 18px;color:var(--text);align-self:flex-start}
+.cmsg.user{background:var(--sage);color:#fff;border-radius:18px 4px 18px 18px;align-self:flex-end}
+.cmsg.typing{background:var(--bg2);border-radius:4px 18px 18px 18px;align-self:flex-start;display:flex;gap:4px;align-items:center;padding:12px 15px}
+.tdot{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:tdot 1.4s infinite}
+.tdot:nth-child(2){animation-delay:.2s}.tdot:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+.chat-sugs{display:flex;gap:6px;padding:6px 14px 8px;overflow-x:auto;flex-shrink:0}
+.chat-sugs::-webkit-scrollbar{display:none}
+.csug{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:6px 11px;font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer;flex-shrink:0;transition:.15s}
+.csug:active{background:var(--sage3)}
+.chat-row{display:flex;align-items:center;gap:7px;padding:7px 14px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--border);flex-shrink:0}
+.chat-in{flex:1;background:var(--bg2);border:1.5px solid var(--border);border-radius:22px;padding:10px 15px;font-family:'Mulish',sans-serif;font-size:14px;color:var(--text);outline:none;transition:.2s}
+.chat-in:focus{border-color:var(--sage)}
+.chat-in::placeholder{color:var(--muted2)}
+.chat-send{width:34px;height:34px;background:var(--sage);border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;transition:.15s}
+.chat-send:active{transform:scale(.9)}
+
+/* MODAL (journal) */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:450;opacity:0;transition:.25s;pointer-events:none;display:flex;align-items:flex-end}
+.modal-bg.show{opacity:1;pointer-events:all}
+.modal-sheet{background:var(--card);border-radius:22px 22px 0 0;width:100%;max-width:430px;margin:0 auto;max-height:88vh;display:flex;flex-direction:column;transform:translateY(100%);transition:.3s cubic-bezier(.4,0,.2,1)}
+.modal-bg.show .modal-sheet{transform:none}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:10px auto 0;flex-shrink:0}
+.modal-hdr{padding:14px 18px 12px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:'Fraunces',serif;font-size:18px;font-weight:400}
+.modal-x{background:var(--bg2);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.modal-body{flex:1;overflow-y:auto;padding:14px 18px}
+.modal-body::-webkit-scrollbar{width:0}
+.modal-foot{padding:10px 18px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--border);flex-shrink:0}
+.j-title-in{width:100%;background:transparent;border:none;border-bottom:2px solid var(--border);padding:7px 0;font-family:'Fraunces',serif;font-size:20px;font-weight:300;color:var(--text);outline:none;transition:.2s;margin-bottom:14px}
+.j-title-in:focus{border-bottom-color:var(--sage)}
+.j-title-in::placeholder{color:var(--muted2)}
+.j-body-in{width:100%;background:transparent;border:none;padding:0;font-family:'Fraunces',serif;font-size:14px;font-weight:300;font-style:italic;color:var(--text);outline:none;resize:none;line-height:1.8;min-height:180px}
+.j-body-in::placeholder{color:var(--muted2)}
+
+/* TOAST */
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(10px);background:#333;color:#fff;border-radius:30px;padding:9px 18px;font-size:13px;font-weight:600;z-index:600;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;box-shadow:var(--shadow2)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* FOOTER */
+.app-footer{text-align:center;padding:20px 0 6px;font-size:11px;color:var(--muted2);font-family:'Fraunces',serif;font-style:italic}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ═══ ONBOARDING ═══ -->
+<div class="screen active" id="screen-onboard">
+<div class="ob-wrap">
+  <div class="ob-prog"><div class="ob-prog-bar" id="ob-bar" style="width:25%"></div></div>
+  <div class="ob-pages">
+    <!-- Step 1 -->
+    <div class="ob-page active" id="ob1">
+      <div class="ob-hero">
+        <span class="ob-emoji">🌿</span>
+        <h1>Welcome to <em>MindBridge</em></h1>
+        <p>A calm space to track your mood, sleep, and wellbeing — and build a real picture to share with your doctor.</p>
+      </div>
+      <div class="ob-sec"><span class="ob-lbl">Your first name</span><input class="ob-input" id="ob-name" type="text" placeholder="e.g. Sarah" maxlength="30"/></div>
+      <div class="ob-sec"><span class="ob-lbl">Your age (exact)</span><input class="ob-input" id="ob-age" type="number" placeholder="e.g. 17" min="5" max="120"/></div>
+      <div class="ob-nav"><button class="btn btn-p" onclick="obNext(1)">Continue →</button></div>
+      <p class="ob-note">🔒 All data stays on your device. No account, no cloud, no tracking.</p>
+    </div>
+    <!-- Step 2 -->
+    <div class="ob-page" id="ob2">
+      <div class="ob-hero" style="padding-top:44px"><span class="ob-emoji" style="font-size:56px">💬</span><h1>Why are you <em>here?</em></h1><p>Helps us personalise your insights.</p></div>
+      <div class="ob-sec">
+        <span class="ob-lbl">Your primary reason</span>
+        <div class="ob-grid">
+          <div class="ob-opt" onclick="selReason(this,'Track mood &amp; stress daily')"><span class="ob-opt-icon">📊</span>Track mood &amp; stress daily</div>
+          <div class="ob-opt" onclick="selReason(this,'Prepare data for doctor or therapist')"><span class="ob-opt-icon">🩺</span>Prepare data for doctor or therapist</div>
+          <div class="ob-opt" onclick="selReason(this,'Understand sleep &amp; energy patterns')"><span class="ob-opt-icon">💤</span>Understand sleep &amp; energy</div>
+          <div class="ob-opt" onclick="selReason(this,'Managing anxiety or depression')"><span class="ob-opt-icon">🧘</span>Managing anxiety or depression</div>
+          <div class="ob-opt" onclick="selReason(this,'Supporting a family member')"><span class="ob-opt-icon">🤝</span>Supporting a family member</div>
+          <div class="ob-opt" id="ob-reason-other-opt" onclick="toggleOtherReason()"><span class="ob-opt-icon">✏️</span>Other — write your own</div>
+        </div>
+        <input class="ob-input" id="ob-reason-other" placeholder="Describe your reason..." style="display:none;margin-top:10px"/>
+      </div>
+      <div class="ob-nav"><button class="btn btn-g" onclick="obBack(2)">←</button><button class="btn btn-p" onclick="obNext(2)">Continue →</button></div>
+    </div>
+    <!-- Step 3 -->
+    <div class="ob-page" id="ob3">
+      <div class="ob-hero" style="padding-top:44px"><span class="ob-emoji" style="font-size:56px">📋</span><h1>Any existing <em>conditions?</em></h1><p>Optional — select all that apply or skip.</p></div>
+      <div class="ob-sec">
+        <span class="ob-lbl">Reported conditions</span>
+        <div class="ob-row" id="ob-conds">
+          <div class="ob-chip" onclick="togChip(this,'Anxiety')">Anxiety</div>
+          <div class="ob-chip" onclick="togChip(this,'Depression')">Depression</div>
+          <div class="ob-chip" onclick="togChip(this,'ADHD')">ADHD</div>
+          <div class="ob-chip" onclick="togChip(this,'Bipolar')">Bipolar</div>
+          <div class="ob-chip" onclick="togChip(this,'PTSD')">PTSD</div>
+          <div class="ob-chip" onclick="togChip(this,'OCD')">OCD</div>
+          <div class="ob-chip" onclick="togChip(this,'Autism / ASD')">Autism / ASD</div>
+          <div class="ob-chip" onclick="togChip(this,'Chronic pain')">Chronic pain</div>
+          <div class="ob-chip" onclick="togChip(this,'None')">None</div>
+          <div class="ob-chip" id="ob-cond-other-chip" onclick="toggleOtherCond()">Other ✏️</div>
+        </div>
+        <input class="ob-input" id="ob-cond-other" placeholder="Describe condition..." style="display:none;margin-top:10px"/>
+      </div>
+      <div class="ob-nav"><button class="btn btn-g" onclick="obBack(3)">←</button><button class="btn btn-p" onclick="obNext(3)">Continue →</button></div>
+    </div>
+    <!-- Step 4 -->
+    <div class="ob-page" id="ob4">
+      <div class="ob-hero" style="padding-top:44px"><span class="ob-emoji" style="font-size:56px">✨</span><h1>You're all <em>set up.</em></h1><p>Daily check-ins build the most useful picture. Even one minute a day is enough.</p></div>
+      <div class="ob-sec">
+        <div style="background:rgba(107,124,110,.07);border:1px solid rgba(107,124,110,.2);border-radius:var(--r2);padding:18px">
+          <p style="font-size:13px;line-height:1.75;color:#555;font-family:'Fraunces',serif;font-style:italic">"A 60-second daily check-in, done consistently, gives your doctor more to work with than a year of trying to remember how you felt."</p>
+          <p style="font-size:11px;color:var(--muted);margin-top:8px;font-weight:600">— MindBridge</p>
+        </div>
+      </div>
+      <div class="ob-nav"><button class="btn btn-g" onclick="obBack(4)">←</button><button class="btn btn-p" onclick="obFinish()">Start Tracking 🌿</button></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ CHECK-IN ═══ -->
+<div class="screen" id="screen-checkin">
+  <div class="topbar">
+    <div><div class="tbar-logo">Mind<span>Bridge</span><small id="ci-date"></small></div></div>
+    <div class="tbar-badge">🔥 <span id="streak-n">0</span> days</div>
+  </div>
+  <div class="scroll-body" style="padding:0 20px">
+    <div id="ci-form">
+      <div class="card">
+        <div class="card-lbl">How are you feeling right now?</div>
+        <div class="mood-center">
+          <span class="mood-face" id="mf">😶</span>
+          <div class="mood-num" id="mn">5</div>
+          <div class="mood-desc" id="md">Neutral — neither good nor bad</div>
+        </div>
+        <div class="mood-track">
+          <input type="range" class="mood-slider" id="ms" min="1" max="10" value="5" oninput="updateMood(+this.value)"/>
+          <div class="mood-lbs"><span>1 — Struggling</span><span>5 — Neutral</span><span>10 — Amazing</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">Sleep last night</div>
+        <div class="sleep-row">
+          <div class="sl-btn" data-sleep="<4h" onclick="pickSleep(this)"><span class="si">😵</span><span class="st">&lt;4h</span></div>
+          <div class="sl-btn" data-sleep="4–6h" onclick="pickSleep(this)"><span class="si">😴</span><span class="st">4–6h</span></div>
+          <div class="sl-btn" data-sleep="6–8h" onclick="pickSleep(this)"><span class="si">🙂</span><span class="st">6–8h</span></div>
+          <div class="sl-btn" data-sleep="8h+" onclick="pickSleep(this)"><span class="si">😌</span><span class="st">8h+</span></div>
+        </div>
+        <div><div class="card-lbl" style="margin:12px 0 8px">Sleep quality</div>
+        <div class="sq-row">
+          <div class="sq-btn" data-sq="Poor" onclick="pickSQ(this)">😖 Poor</div>
+          <div class="sq-btn" data-sq="Fair" onclick="pickSQ(this)">😐 Fair</div>
+          <div class="sq-btn" data-sq="Good" onclick="pickSQ(this)">😊 Good</div>
+          <div class="sq-btn" data-sq="Great" onclick="pickSQ(this)">😄 Great</div>
+        </div></div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">Water intake today</div>
+        <div class="water-row">
+          <div class="water-cups" id="wcups"></div>
+          <div class="water-lbl" id="wlbl">0 / 8</div>
+        </div>
+        <p style="font-size:11px;color:var(--muted2);margin-top:8px">Each cup = ~250ml. Tap to fill. Goal: 8 cups (2L) daily.</p>
+      </div>
+      <div class="card">
+        <div class="card-lbl">Main stress sources today</div>
+        <div class="pill-wrap" id="trigger-pills">
+          <div class="pill" onclick="togPill(this,'triggers','Academics')">📚 Academics</div>
+          <div class="pill" onclick="togPill(this,'triggers','Work')">💼 Work</div>
+          <div class="pill" onclick="togPill(this,'triggers','Family')">🏠 Family</div>
+          <div class="pill" onclick="togPill(this,'triggers','Relationships')">💬 Relationships</div>
+          <div class="pill" onclick="togPill(this,'triggers','Health / body')">🩺 Health</div>
+          <div class="pill" onclick="togPill(this,'triggers','Finances')">💸 Finances</div>
+          <div class="pill" onclick="togPill(this,'triggers','Future / uncertainty')">🔭 Future</div>
+          <div class="pill" onclick="togPill(this,'triggers','Social pressure')">👥 Social</div>
+          <div class="pill" onclick="togPill(this,'triggers','Nothing specific')">✌️ Nothing</div>
+          <div class="pill dotted" onclick="openCustom('triggers','Add a stress source...')">✏️ Other</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">Physical symptoms today</div>
+        <div class="pill-wrap" id="symptom-pills">
+          <div class="pill" onclick="togPill(this,'symptoms','Headache')">🤕 Headache</div>
+          <div class="pill" onclick="togPill(this,'symptoms','Fatigue')">😫 Fatigue</div>
+          <div class="pill" onclick="togPill(this,'symptoms','Chest tightness')">😮‍💨 Chest tight</div>
+          <div class="pill" onclick="togPill(this,'symptoms','Nausea')">🤢 Nausea</div>
+          <div class="pill" onclick="togPill(this,'symptoms','Appetite change')">🍽️ Appetite ±</div>
+          <div class="pill" onclick="togPill(this,'symptoms','Muscle tension')">💪 Tension</div>
+          <div class="pill" onclick="togPill(this,'symptoms','None')">✅ None</div>
+          <div class="pill dotted" onclick="openCustom('symptoms','Add a symptom...')">✏️ Other</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">One-line note (optional)</div>
+        <textarea class="note-ta" id="ci-note" rows="2" placeholder="What's on your mind right now?"></textarea>
+      </div>
+      <button class="btn btn-p btn-full" onclick="submitCheckin()" style="margin-bottom:16px">Save Today's Check-in ✓</button>
+    </div>
+    <div id="ci-done" style="display:none">
+      <div class="done-wrap">
+        <div class="de">🌿</div>
+        <h3>Checked in for today</h3>
+        <p>Well done. Your data is saved. Consistency builds the picture your doctor needs.</p>
+      </div>
+      <button class="btn btn-p btn-full" onclick="showScreen('dashboard')" style="margin-bottom:9px">View Dashboard →</button>
+      <button class="btn btn-g btn-full" onclick="showScreen('journal')" style="margin-bottom:16px">Write in Journal →</button>
+    </div>
+    <div class="app-footer">Made by Muhammad Ali Kiani</div>
+  </div>
+</div>
+
+<!-- ═══ DASHBOARD ═══ -->
+<div class="screen" id="screen-dashboard">
+  <div class="topbar">
+    <div><div class="tbar-logo">Mind<span>Bridge</span><small id="dash-greet"></small></div></div>
+    <div class="tbar-badge">🔥 <span id="streak-n2">0</span></div>
+  </div>
+  <div class="scroll-body" style="padding:0 20px">
+    <div class="stats-grid" id="dash-stats"></div>
+    <div class="card"><div class="card-lbl">This week</div><div class="week-strip" id="week-strip"></div></div>
+    <div class="achart"><h3>Mood — last 14 days</h3><p>Daily mood score (1–10)</p><div class="chart-area"><canvas class="ch" id="ch-dash"></canvas></div></div>
+    <div class="insight-box"><div class="insight-tag">🔍 Weekly insight</div><div class="insight-txt" id="insight-txt">Log at least 3 days to unlock personalised insights.</div></div>
+    <div class="card"><div class="card-lbl">Top stressor this month</div><div id="top-stressor" style="font-size:18px;font-weight:600;color:#555">—</div><div id="top-stressor-c" style="font-size:11px;color:var(--muted);margin-top:4px">Not enough data</div></div>
+    <div class="app-footer">Made by Muhammad Ali Kiani</div>
+  </div>
+</div>
+
+<!-- ═══ JOURNAL ═══ -->
+<div class="screen" id="screen-journal">
+  <div class="topbar">
+    <div class="tbar-logo">Mind<span>Journal</span></div>
+    <button class="btn btn-p" style="padding:9px 16px;font-size:13px;flex:none" onclick="openJournalModal(-1)">+ New</button>
+  </div>
+  <div class="scroll-body" style="padding:0 20px"><div id="journal-list"></div><div class="app-footer">Made by Muhammad Ali Kiani</div></div>
+</div>
+
+<!-- ═══ ANALYTICS ═══ -->
+<div class="screen" id="screen-analytics">
+  <div class="topbar"><div class="tbar-logo">Mind<span>Analytics</span></div></div>
+  <div class="scroll-body" style="padding:0 20px">
+    <div class="atabs">
+      <div class="atab on" onclick="setTab('mood',this)">Mood</div>
+      <div class="atab" onclick="setTab('sleep',this)">Sleep</div>
+      <div class="atab" onclick="setTab('water',this)">Water</div>
+      <div class="atab" onclick="setTab('stress',this)">Stressors</div>
+    </div>
+    <div id="analytics-body"></div>
+    <div class="app-footer">Made by Muhammad Ali Kiani</div>
+  </div>
+</div>
+
+<!-- ═══ REPORT ═══ -->
+<div class="screen" id="screen-report">
+  <div class="topbar"><div class="tbar-logo">Doctor <span>Report</span></div></div>
+  <div class="scroll-body" style="padding:0 20px">
+    <div class="rpt-card">
+      <div class="rpt-hdr"><div class="rpt-logo-box">🌿</div><div><div class="rpt-ttl">MindBridge Health Report</div><div class="rpt-sub">Generated for clinical use — confidential</div></div></div>
+      <div class="rsec">Patient Information</div>
+      <div class="rrow"><span class="rk">Name</span><span class="rv" id="r-name">—</span></div>
+      <div class="rrow"><span class="rk">Age</span><span class="rv" id="r-age">—</span></div>
+      <div class="rrow"><span class="rk">Primary Goal</span><span class="rv" id="r-reason">—</span></div>
+      <div class="rrow"><span class="rk">Conditions</span><span class="rv" id="r-conds">—</span></div>
+      <div class="rsec">Report Period</div>
+      <div class="rrow"><span class="rk">Period</span><span class="rv" id="r-period">—</span></div>
+      <div class="rrow"><span class="rk">Days Logged</span><span class="rv" id="r-days">—</span></div>
+      <div class="rrow"><span class="rk">Compliance</span><span class="rv" id="r-comp">—</span></div>
+      <div class="rsec">Mood Data</div>
+      <div class="rrow"><span class="rk">Mean Mood (1–10)</span><span class="rv" id="r-avg">—</span></div>
+      <div class="rrow"><span class="rk">Std Deviation (σ)</span><span class="rv" id="r-sd">—</span></div>
+      <div class="rrow"><span class="rk">Lowest Score</span><span class="rv" id="r-low">—</span></div>
+      <div class="rrow"><span class="rk">Highest Score</span><span class="rv" id="r-high">—</span></div>
+      <div class="rsec">Sleep & Hydration</div>
+      <div class="rrow"><span class="rk">Avg Sleep</span><span class="rv" id="r-sleep">—</span></div>
+      <div class="rrow"><span class="rk">Nights &lt;6h</span><span class="rv" id="r-poor-sleep">—</span></div>
+      <div class="rrow"><span class="rk">Avg Water</span><span class="rv" id="r-water">—</span></div>
+      <div class="rsec">Psychosocial</div>
+      <div class="rrow"><span class="rk">Primary Stressor</span><span class="rv" id="r-stress">—</span></div>
+      <div class="rrow"><span class="rk">Reported Symptoms</span><span class="rv" id="r-symp">—</span></div>
+      <div class="rsec">Pattern Analysis</div>
+      <div class="rpattern" id="r-pattern">Complete at least 5 check-ins to generate pattern analysis.</div>
+    </div>
+    <div class="achart"><h3>Mood Trend (30d)</h3><div class="chart-area"><canvas class="ch" id="ch-rpt-mood"></canvas></div></div>
+    <div class="achart"><h3>Sleep Duration</h3><div class="chart-area"><canvas class="ch" id="ch-rpt-sleep"></canvas></div></div>
+    <div class="achart"><h3>Water Intake (cups/day)</h3><div class="chart-area"><canvas class="ch" id="ch-rpt-water"></canvas></div></div>
+    <button class="btn btn-p btn-full" onclick="exportPDF()" style="margin-bottom:9px">📄 Export PDF Report</button>
+    <button class="btn btn-g btn-full" onclick="if(confirm('Reset ALL data permanently?')){resetData();}" style="margin-bottom:16px">🗑 Reset All Data</button>
+    <p style="text-align:center;font-size:11px;color:var(--muted);line-height:1.6;font-family:'Fraunces',serif;font-style:italic;padding:0 12px">Exports a professionally formatted clinical PDF — ready to share with your doctor or therapist.</p>
+    <div class="app-footer">Made by Muhammad Ali Kiani</div>
+  </div>
+</div>
+
+<!-- ═══ NAV ═══ -->
+<nav class="bnav" id="bnav" style="display:none">
+  <button class="nb on" id="nav-checkin" onclick="showScreen('checkin')"><span class="nb-ic">✏️</span><span class="nb-lb">Check-in</span></button>
+  <button class="nb" id="nav-dashboard" onclick="showScreen('dashboard')"><span class="nb-ic">🌿</span><span class="nb-lb">Home</span></button>
+  <button class="nb" id="nav-journal" onclick="showScreen('journal')"><span class="nb-ic">📖</span><span class="nb-lb">Journal</span></button>
+  <button class="nb" id="nav-analytics" onclick="showScreen('analytics')"><span class="nb-ic">📊</span><span class="nb-lb">Analytics</span></button>
+  <button class="nb" id="nav-report" onclick="showScreen('report')"><span class="nb-ic">📋</span><span class="nb-lb">Report</span></button>
+</nav>
+
+<!-- Chat FAB -->
+<button class="chat-fab" id="chat-fab" style="display:none" onclick="toggleChat()">💬</button>
+<div class="chat-overlay" id="chat-overlay" onclick="toggleChat()"></div>
+<div class="chat-panel" id="chat-panel">
+  <div class="chat-handle"></div>
+  <div class="chat-hdr">
+    <div style="display:flex;align-items:center"><div class="chat-avatar">🌿</div><div><div class="chat-name">MindBot</div><div class="chat-stat" id="chat-st">● Ready</div></div></div>
+    <button class="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-msgs" id="chat-msgs"></div>
+  <div class="chat-sugs" id="chat-sugs"></div>
+  <div class="chat-row">
+    <input class="chat-in" id="chat-in" placeholder="Ask about your mental health..." onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button class="chat-send" onclick="sendChat()">↑</button>
+  </div>
+</div>
+
+<!-- Journal Modal -->
+<div class="modal-bg" id="jmodal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr"><div class="modal-title" id="jm-title">New Entry</div><button class="modal-x" onclick="closeJModal()">✕</button></div>
+    <div class="modal-body">
+      <input class="j-title-in" id="jm-head" placeholder="Title for this entry..."/>
+      <textarea class="j-body-in" id="jm-body" rows="10" placeholder="Write freely about your day, thoughts, or anything on your mind..."></textarea>
+    </div>
+    <div class="modal-foot"><button class="btn btn-p btn-full" onclick="saveJournal()">Save Entry ✓</button></div>
+  </div>
+</div>
+
+<!-- Custom pill modal -->
+<div class="modal-bg" id="cpmodal">
+  <div class="modal-sheet" style="max-height:40vh">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr"><div class="modal-title" id="cp-title">Add item</div><button class="modal-x" onclick="closeCP()">✕</button></div>
+    <div class="modal-body"><input class="ob-input" id="cp-in" placeholder="Type here..." style="margin-top:4px"/></div>
+    <div class="modal-foot"><button class="btn btn-p btn-full" onclick="saveCP()">Add ✓</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ──────────────────────────────
+let S = {name:'',age:'',reason:'',conditions:[],entries:[],journals:[],streak:0,onboarded:false};
+let ciSleep='', ciSleepQ='', ciTriggers=[], ciSymptoms=[], ciWater=0;
+let cpTarget='', chatHistory=[], chatOpen=false;
+let curTab='mood', editJIdx=-1;
+
+function load(){ try{ const s=localStorage.getItem('mb4'); if(s) S=JSON.parse(s); }catch(e){} }
+function save(){ localStorage.setItem('mb4', JSON.stringify(S)); }
+
+// ─── MOOD LOOKUP ─────────────────────────
+const MF=['','😞','😟','😕','😐','😶','🙂','😊','😄','😁','🌟'];
+const MD=['','Struggling significantly','Things feel quite hard','Below average — hard day','Slightly low — a bit flat','Neutral — neither good nor bad','Okay — managing alright','Feeling fairly well','Good mood — things going well','Great — very positive today','Excellent — feeling wonderful'];
+function updateMood(v){ document.getElementById('mf').textContent=MF[v]; document.getElementById('mn').textContent=v; document.getElementById('md').textContent=MD[v]; }
+
+// ─── ONBOARDING ──────────────────────────
+let obCur=1;
+function obNext(step){
+  if(step===1){
+    const n=document.getElementById('ob-name').value.trim();
+    const a=document.getElementById('ob-age').value;
+    if(!n){ showToast('Please enter your name'); return; }
+    if(!a||isNaN(+a)||+a<5||+a>120){ showToast('Please enter a valid age'); return; }
+    S.name=n; S.age=+a;
+  }
+  if(step===2){
+    const oth=document.getElementById('ob-reason-other');
+    if(oth.style.display!=='none'&&oth.value.trim()) S.reason=oth.value.trim();
+    if(!S.reason){ showToast('Please select a reason'); return; }
+  }
+  obGo(step, step+1);
+}
+function obBack(step){ obGo(step, step-1); }
+function obGo(from, to){
+  obCur=to;
+  document.getElementById('ob-bar').style.width=(to/4*100)+'%';
+  const cur=document.getElementById('ob'+from);
+  cur.classList.add('exit');
+  setTimeout(()=>{ cur.classList.remove('active','exit'); document.getElementById('ob'+to).classList.add('active'); }, 260);
+}
+function selReason(el,val){
+  document.querySelectorAll('#ob2 .ob-opt').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on'); S.reason=val;
+  document.getElementById('ob-reason-other').style.display='none';
+}
+function toggleOtherReason(){
+  const f=document.getElementById('ob-reason-other');
+  const btn=document.getElementById('ob-reason-other-opt');
+  const show=f.style.display==='none';
+  f.style.display=show?'block':'none';
+  btn.classList.toggle('on',show);
+  if(show){ f.focus(); S.reason=''; document.querySelectorAll('#ob2 .ob-opt:not(#ob-reason-other-opt)').forEach(b=>b.classList.remove('on')); }
+}
+function togChip(el,val){
+  el.classList.toggle('on');
+  if(el.classList.contains('on')) S.conditions.push(val); else S.conditions=S.conditions.filter(c=>c!==val);
+}
+function toggleOtherCond(){
+  const f=document.getElementById('ob-cond-other');
+  const c=document.getElementById('ob-cond-other-chip');
+  const show=f.style.display==='none';
+  f.style.display=show?'block':'none'; c.classList.toggle('on',show);
+  if(show) f.focus();
+}
+function obFinish(){
+  const oth=document.getElementById('ob-cond-other');
+  if(oth.style.display!=='none'&&oth.value.trim()&&!S.conditions.includes(oth.value.trim())) S.conditions.push(oth.value.trim());
+  S.onboarded=true; save();
+  document.getElementById('screen-onboard').classList.remove('active');
+  document.getElementById('bnav').style.display='flex';
+  document.getElementById('chat-fab').style.display='flex';
+  showScreen('checkin');
+}
+
+// ─── SCREENS ─────────────────────────────
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('screen-'+name).classList.add('active');
+  const nb=document.getElementById('nav-'+name); if(nb) nb.classList.add('on');
+  if(name==='checkin') initCI();
+  if(name==='dashboard') renderDash();
+  if(name==='journal') renderJournals();
+  if(name==='analytics') renderAnalytics();
+  if(name==='report') renderReport();
+}
+
+// ─── CHECK-IN ────────────────────────────
+function initCI(){
+  const today=todayStr();
+  const done=S.entries.some(e=>e.date===today);
+  document.getElementById('ci-form').style.display=done?'none':'block';
+  document.getElementById('ci-done').style.display=done?'block':'none';
+  document.getElementById('ci-date').textContent=fmtDateShort(new Date());
+  calcStreak();
+  if(!done){
+    ciSleep=''; ciSleepQ=''; ciTriggers=[]; ciSymptoms=[]; ciWater=0;
+    document.querySelectorAll('.sl-btn,.sq-btn,.pill').forEach(b=>b.classList.remove('on'));
+    document.getElementById('ms').value=5; updateMood(5);
+    document.getElementById('ci-note').value='';
+    buildWater();
+  }
+}
+function buildWater(){
+  const w=document.getElementById('wcups'); w.innerHTML='';
+  for(let i=0;i<8;i++){
+    const d=document.createElement('div');
+    d.className='wcup'+(i<ciWater?' full':'');
+    d.textContent=i<ciWater?'💧':'○';
+    d.onclick=()=>{ ciWater=ciWater===i+1?i:i+1; buildWater(); document.getElementById('wlbl').textContent=ciWater+' / 8'; };
+    w.appendChild(d);
+  }
+}
+function pickSleep(el){ document.querySelectorAll('.sl-btn').forEach(b=>b.classList.remove('on')); el.classList.add('on'); ciSleep=el.dataset.sleep; }
+function pickSQ(el){ document.querySelectorAll('.sq-btn').forEach(b=>b.classList.remove('on')); el.classList.add('on'); ciSleepQ=el.dataset.sq; }
+function togPill(el,group,val){
+  el.classList.toggle('on');
+  const arr=group==='triggers'?ciTriggers:ciSymptoms;
+  if(el.classList.contains('on')) arr.push(val); else { const i=arr.indexOf(val); if(i>-1) arr.splice(i,1); }
+}
+
+// Custom pill
+function openCustom(group,ph){ cpTarget=group; document.getElementById('cp-title').textContent=group==='triggers'?'Add stress source':'Add symptom'; document.getElementById('cp-in').value=''; document.getElementById('cp-in').placeholder=ph; document.getElementById('cpmodal').classList.add('show'); setTimeout(()=>document.getElementById('cp-in').focus(),300); }
+function closeCP(){ document.getElementById('cpmodal').classList.remove('show'); }
+function saveCP(){ const v=document.getElementById('cp-in').value.trim(); if(!v){showToast('Please type something'); return;} (cpTarget==='triggers'?ciTriggers:ciSymptoms).push(v); showToast('"'+v+'" added ✓'); closeCP(); }
+
+function submitCheckin(){
+  const mood=+document.getElementById('ms').value;
+  const note=document.getElementById('ci-note').value.trim();
+  S.entries.push({date:todayStr(),mood,sleep:ciSleep,sleepQ:ciSleepQ,water:ciWater,triggers:[...ciTriggers],symptoms:[...ciSymptoms],note});
+  calcStreak(); save(); showToast('Check-in saved 🌿');
+  document.getElementById('ci-form').style.display='none';
+  document.getElementById('ci-done').style.display='block';
+}
+
+// ─── STREAK ──────────────────────────────
+function calcStreak(){
+  const dates=[...new Set(S.entries.map(e=>e.date))].sort().reverse();
+  let st=0;
+  if(dates.length){ const t=todayStr(), y=yesterday(); if(dates[0]===t||dates[0]===y){ st=1; for(let i=1;i<dates.length;i++){ if(dayDiff(dates[i-1],dates[i])===1) st++; else break; } } }
+  S.streak=st;
+  document.getElementById('streak-n').textContent=st+' days';
+  document.getElementById('streak-n2').textContent=st+' 🔥';
+}
+
+// ─── DASHBOARD ───────────────────────────
+function renderDash(){
+  calcStreak();
+  const h=new Date().getHours();
+  const gr=h<12?'Good morning, ':h<17?'Good afternoon, ':'Good evening, ';
+  document.getElementById('dash-greet').textContent=gr+S.name;
+  const m=getLast(30), w=getLast(7);
+  const avgM=avg(m.map(e=>e.mood));
+  const avgW=avg(w.map(e=>e.mood));
+  const avgWater=avg(m.map(e=>e.water||0));
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-t"><div class="stat-v">${avgM}</div><div class="stat-n">Avg Mood (30d)</div><div class="stat-c">Week avg: ${avgW}</div></div>
+    <div class="stat-t"><div class="stat-v" style="color:var(--good)">${S.entries.length}</div><div class="stat-n">Days Logged</div><div class="stat-c">Streak: ${S.streak} days 🔥</div></div>
+    <div class="stat-t"><div class="stat-v" style="color:var(--good)">${avgWater}</div><div class="stat-n">Avg Water (cups)</div><div class="stat-c">Goal: 8 cups/day</div></div>
+    <div class="stat-t"><div class="stat-v" style="color:var(--clay)">${S.journals.length}</div><div class="stat-n">Journal Entries</div><div class="stat-c">Keep writing</div></div>`;
+  // Week strip
+  const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const now=new Date(); const strip=[];
+  for(let i=6;i>=0;i--){ const d=new Date(now); d.setDate(d.getDate()-i); strip.push(d); }
+  document.getElementById('week-strip').innerHTML=strip.map(d=>{
+    const ds=fmtDate(d); const e=S.entries.find(x=>x.date===ds); const isT=ds===todayStr();
+    return`<div class="wd"><div class="wd-n">${DAYS[d.getDay()].slice(0,2)}</div><div class="wd-d ${e?'has':''} ${isT?'today':''}">${e?MF[e.mood]:'·'}</div><div class="wd-s">${e?e.mood:''}</div></div>`;
+  }).join('');
+  const l14=getLast(14);
+  requestAnimationFrame(()=>drawLine('ch-dash',l14.map(e=>e.mood),l14.map(e=>e.date.slice(5)),'#6b7c6e','rgba(107,124,110,.14)'));
+  renderInsight(w);
+  renderTopStressor(m);
+}
+function renderInsight(w){
+  if(w.length<3){ document.getElementById('insight-txt').textContent='Log at least 3 days to unlock personalised insights.'; return; }
+  const a=avg(w.map(e=>e.mood));
+  const low=w.filter(e=>e.sleep==='<4h'||e.sleep==='4–6h');
+  const high=w.filter(e=>e.sleep==='6–8h'||e.sleep==='8h+');
+  const aL=avg(low.map(e=>e.mood)), aH=avg(high.map(e=>e.mood));
+  let t=`Your average mood this week is ${a}/10.`;
+  if(aL&&aH&&+aH-+aL>1.5) t+=` On nights with 6h+ sleep your mood averages ${aH}/10 vs ${aL}/10 after short sleep — a ${(+aH-+aL).toFixed(1)} point difference. Clinically worth noting.`;
+  else if(+a>=7) t+=' Consistently positive this week — keep up your routines.';
+  else if(+a<=4) t+=' Mood has been consistently low. This pattern is important information for your doctor.';
+  document.getElementById('insight-txt').textContent=t;
+}
+function renderTopStressor(entries){
+  const freq={}; entries.flatMap(e=>e.triggers||[]).forEach(t=>{ freq[t]=(freq[t]||0)+1; });
+  const top=Object.entries(freq).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('top-stressor').textContent=top?top[0]:'—';
+  document.getElementById('top-stressor-c').textContent=top?`Mentioned ${top[1]} time${top[1]>1?'s':''} in the last 30 days`:'Not enough data';
+}
+
+// ─── JOURNAL ─────────────────────────────
+function renderJournals(){
+  const list=document.getElementById('journal-list');
+  if(!S.journals.length){ list.innerHTML='<div class="je-empty"><div class="jee">📖</div><p>Your journal is empty. Tap "+ New" to write your first entry.</p></div>'; return; }
+  list.innerHTML=[...S.journals].reverse().map((j,ri)=>{
+    const realIdx=S.journals.length-1-ri;
+    const e=S.entries.find(x=>x.date===j.date);
+    return`<div class="je" onclick="openJournalModal(${realIdx})">
+      <div class="je-date">${fmtDateLong(new Date(j.date+'T12:00'))}</div>
+      <div class="je-title">${j.title||'Untitled'} ${e?MF[e.mood]+' '+e.mood+'/10':''}</div>
+      <div class="je-preview">${j.body||'No content'}</div>
+    </div>`;
+  }).join('');
+}
+function openJournalModal(idx){
+  editJIdx=idx;
+  if(idx>=0){ const j=S.journals[idx]; document.getElementById('jm-head').value=j.title||''; document.getElementById('jm-body').value=j.body||''; document.getElementById('jm-title').textContent=fmtDateLong(new Date(j.date+'T12:00')); }
+  else { document.getElementById('jm-head').value=''; document.getElementById('jm-body').value=''; document.getElementById('jm-title').textContent='New Entry'; }
+  document.getElementById('jmodal').classList.add('show');
+  setTimeout(()=>document.getElementById(editJIdx>=0?'jm-body':'jm-head').focus(),300);
+}
+function closeJModal(){ document.getElementById('jmodal').classList.remove('show'); }
+function saveJournal(){
+  const title=document.getElementById('jm-head').value.trim()||'Untitled';
+  const body=document.getElementById('jm-body').value.trim();
+  if(!body){ showToast('Please write something'); return; }
+  if(editJIdx>=0) S.journals[editJIdx]={...S.journals[editJIdx],title,body};
+  else S.journals.push({date:todayStr(),title,body,ts:Date.now()});
+  save(); closeJModal(); showToast('Entry saved 📖'); renderJournals();
+}
+
+// ─── ANALYTICS ───────────────────────────
+function setTab(tab,el){ curTab=tab; document.querySelectorAll('.atab').forEach(b=>b.classList.remove('on')); el.classList.add('on'); renderAnalytics(); }
+function renderAnalytics(){
+  const body=document.getElementById('analytics-body');
+  const entries=getLast(30);
+  if(!entries.length){ body.innerHTML='<div class="insight-box"><div class="insight-txt">No data yet. Complete your first check-in to see analytics.</div></div>'; return; }
+  if(curTab==='mood'){
+    const moods=entries.map(e=>e.mood), a=avg(moods);
+    const sd=stdDev(moods);
+    body.innerHTML=`<div class="achart"><h3>Mood Trend</h3><p>30-day overview · avg: ${a}/10 · σ: ${sd}</p><div class="chart-area"><canvas class="ch" id="ac1"></canvas></div></div>
+    <div class="insight-box"><div class="insight-tag">📊 MOOD STATS</div><div class="insight-txt">Mean: ${a}/10 · Std deviation: ${sd} · High: ${Math.max(...moods)}/10 · Low: ${Math.min(...moods)}/10<br/><br/>A standard deviation above 2.5 indicates significant mood variability — worth discussing with a clinician.</div></div>`;
+    requestAnimationFrame(()=>drawLine('ac1',moods,entries.map(e=>e.date.slice(5)),'#6b7c6e','rgba(107,124,110,.14)'));
+  } else if(curTab==='sleep'){
+    const sc={'<4h':0,'4–6h':0,'6–8h':0,'8h+':0}; entries.forEach(e=>{ if(e.sleep) sc[e.sleep]++; });
+    const poor=entries.filter(e=>e.sleep==='<4h'||e.sleep==='4–6h').length;
+    body.innerHTML=`<div class="achart"><h3>Sleep Duration</h3><p>${poor} of ${entries.length} nights below 6 hours</p><div class="chart-area"><canvas class="ch" id="ac1"></canvas></div></div>
+    <div class="insight-box"><div class="insight-tag">💤 SLEEP</div><div class="insight-txt">Adults need 7–9 hours for optimal cognitive and emotional function. ${poor>entries.length*0.4?'Over 40% of logged nights were below recommended. This is likely affecting your mood scores.':'Sleep duration looks generally healthy.'}</div></div>`;
+    requestAnimationFrame(()=>drawBar('ac1',Object.values(sc),Object.keys(sc),'#5ba08a'));
+  } else if(curTab==='water'){
+    const waters=entries.map(e=>e.water||0), a=avg(waters);
+    body.innerHTML=`<div class="achart"><h3>Daily Water Intake</h3><p>Goal: 8 cups/day · Your average: ${a} cups</p><div class="chart-area"><canvas class="ch" id="ac1"></canvas></div></div>
+    <div class="insight-box"><div class="insight-tag">💧 HYDRATION</div><div class="insight-txt">Even mild dehydration causes fatigue, poor concentration, and irritability — all of which lower mood scores. ${+a<6?'Your average is below the recommended 2L (8 cups) per day.':'Your hydration looks good.'}</div></div>`;
+    requestAnimationFrame(()=>drawBar('ac1',waters,entries.map(e=>e.date.slice(5)),'#5ba08a'));
+  } else {
+    const freq={}; entries.flatMap(e=>e.triggers||[]).forEach(t=>{ freq[t]=(freq[t]||0)+1; });
+    const sorted=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,7);
+    body.innerHTML=`<div class="achart"><h3>Stress Source Frequency</h3><p>Last 30 days</p><div class="chart-area"><canvas class="ch" id="ac1"></canvas></div></div>
+    <div class="insight-box"><div class="insight-tag">😰 STRESSORS</div><div class="insight-txt">${sorted.length?'Primary stressor: "'+sorted[0][0]+'" ('+sorted[0][1]+' times). Recurring stressors over weeks are worth exploring with a mental health professional.':'Not enough data yet.'}</div></div>`;
+    if(sorted.length) requestAnimationFrame(()=>drawBar('ac1',sorted.map(s=>s[1]),sorted.map(s=>s[0]),'#b07a5a'));
+  }
+}
+
+// ─── REPORT ──────────────────────────────
+function renderReport(){
+  const m=getLast(30);
+  document.getElementById('r-name').textContent=S.name||'—';
+  document.getElementById('r-age').textContent=S.age?S.age+' years old':'—';
+  document.getElementById('r-reason').textContent=S.reason||'—';
+  document.getElementById('r-conds').textContent=S.conditions.length?S.conditions.join(', '):'None reported';
+  if(!m.length){ document.getElementById('r-period').textContent='No data yet'; return; }
+  const sorted=[...m].sort((a,b)=>a.date.localeCompare(b.date));
+  document.getElementById('r-period').textContent=sorted[0].date+' → '+sorted[sorted.length-1].date;
+  document.getElementById('r-days').textContent=m.length;
+  document.getElementById('r-comp').textContent=Math.round(m.length/30*100)+'% ('+m.length+'/30 days)';
+  const moods=m.map(e=>e.mood);
+  const a=avg(moods), sd=stdDev(moods);
+  document.getElementById('r-avg').textContent=a+' / 10';
+  document.getElementById('r-sd').textContent='σ = '+sd+' ('+( +sd>2.5?'High variability — clinically notable':'Within normal range')+')';
+  const mSorted=[...m].sort((a,b)=>a.mood-b.mood);
+  document.getElementById('r-low').textContent=mSorted[0].mood+'/10 on '+mSorted[0].date;
+  document.getElementById('r-high').textContent=mSorted[m.length-1].mood+'/10 on '+mSorted[m.length-1].date;
+  const sc={'<4h':0,'4–6h':0,'6–8h':0,'8h+':0}; m.forEach(e=>{ if(e.sleep) sc[e.sleep]++; });
+  const topS=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('r-sleep').textContent=topS?topS[0]+' ('+topS[1]+' nights)':'—';
+  const poor=m.filter(e=>e.sleep==='<4h'||e.sleep==='4–6h').length;
+  document.getElementById('r-poor-sleep').textContent=poor+' of '+m.length+' ('+Math.round(poor/m.length*100)+'%)';
+  const wa=avg(m.map(e=>e.water||0));
+  document.getElementById('r-water').textContent=wa+' cups (~'+Math.round(+wa*250)+'ml/day)';
+  const freq={}; m.flatMap(e=>e.triggers||[]).forEach(t=>{ freq[t]=(freq[t]||0)+1; });
+  const topT=Object.entries(freq).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('r-stress').textContent=topT?topT[0]+' ('+topT[1]+' occurrences)':'—';
+  const sFreq={}; m.flatMap(e=>e.symptoms||[]).forEach(s=>{ sFreq[s]=(sFreq[s]||0)+1; });
+  const topSym=Object.entries(sFreq).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+  document.getElementById('r-symp').textContent=topSym.length?topSym.join(', '):'None reported';
+  let pat=`Patient ${S.name}, age ${S.age}, completed ${m.length} check-ins over the 30-day reporting period (${Math.round(m.length/30*100)}% compliance). `;
+  pat+=`Mean mood score: ${a}/10, standard deviation: ${sd} (${+sd>2.5?'indicating significant mood variability — clinically notable':'within normal range'}). `;
+  if(topT) pat+=`Predominant psychosocial stressor: "${topT[0]}" (${topT[1]} occurrences). `;
+  if(poor>m.length*0.4) pat+=`Notable sleep insufficiency: ${poor}/${m.length} nights below 6 hours — likely contributing to mood scores. `;
+  if(+wa<6) pat+='Average hydration below recommended levels (<6 cups/day). ';
+  if(S.conditions.length) pat+=`Patient-reported conditions: ${S.conditions.join(', ')}.`;
+  document.getElementById('r-pattern').textContent=pat;
+  requestAnimationFrame(()=>{
+    drawLine('ch-rpt-mood',m.map(e=>e.mood),m.map(e=>e.date.slice(5)),'#6b7c6e','rgba(107,124,110,.12)');
+    const sk=['<4h','4–6h','6–8h','8h+']; drawBar('ch-rpt-sleep',sk.map(k=>sc[k]||0),sk,'#5ba08a');
+    drawBar('ch-rpt-water',m.map(e=>e.water||0),m.map(e=>e.date.slice(5)),'#5ba08a');
+  });
+}
+function resetData(){ S={...{name:S.name,age:S.age,reason:S.reason,conditions:S.conditions,entries:[],journals:[],streak:0,onboarded:true}}; save(); showToast('Data reset'); renderReport(); }
+
+// ─── CHARTS ──────────────────────────────
+function drawLine(id,data,labels,color,fill){
+  const c=document.getElementById(id); if(!c) return;
+  const ctx=c.getContext('2d');
+  c.width=c.offsetWidth*devicePixelRatio; c.height=c.offsetHeight*devicePixelRatio;
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  const W=c.offsetWidth,H=c.offsetHeight,pad={t:10,b:22,l:22,r:8};
+  const cW=W-pad.l-pad.r, cH=H-pad.t-pad.b;
+  ctx.clearRect(0,0,W,H);
+  if(!data.length){ctx.fillStyle='#bbb';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('No data',W/2,H/2);return;}
+  const xS=cW/(data.length-1||1);
+  const yS=v=>pad.t+cH*(1-(v-1)/9);
+  // grid
+  [2,4,6,8,10].forEach(v=>{ ctx.beginPath();ctx.strokeStyle='rgba(0,0,0,.05)';ctx.lineWidth=1;ctx.moveTo(pad.l,yS(v));ctx.lineTo(W-pad.r,yS(v));ctx.stroke(); });
+  // fill
+  ctx.beginPath();
+  data.forEach((v,i)=>{ const x=pad.l+i*xS,y=yS(v); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.lineTo(pad.l+(data.length-1)*xS,H-pad.b); ctx.lineTo(pad.l,H-pad.b); ctx.closePath(); ctx.fillStyle=fill; ctx.fill();
+  // line
+  ctx.beginPath(); ctx.strokeStyle=color; ctx.lineWidth=2.5; ctx.lineJoin='round'; ctx.lineCap='round';
+  data.forEach((v,i)=>{ const x=pad.l+i*xS,y=yS(v); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke();
+  // dots
+  data.forEach((v,i)=>{ const x=pad.l+i*xS,y=yS(v); ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke(); });
+  // x labels
+  const step=Math.max(1,Math.ceil(data.length/5));
+  ctx.fillStyle='#bbb'; ctx.font='9px sans-serif'; ctx.textAlign='center';
+  labels.forEach((l,i)=>{ if(i%step===0) ctx.fillText(l,pad.l+i*xS,H-5); });
+}
+function drawBar(id,data,labels,color){
+  const c=document.getElementById(id); if(!c) return;
+  const ctx=c.getContext('2d');
+  c.width=c.offsetWidth*devicePixelRatio; c.height=c.offsetHeight*devicePixelRatio;
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  const W=c.offsetWidth,H=c.offsetHeight,pad={t:10,b:22,l:22,r:8};
+  const cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;
+  const max=Math.max(...data,1);
+  const gap=cW/data.length, bW=gap*0.6;
+  ctx.clearRect(0,0,W,H);
+  data.forEach((v,i)=>{
+    const x=pad.l+i*gap+(gap-bW)/2, bH=cH*(v/max), y=pad.t+cH-bH;
+    ctx.fillStyle=color+'99';
+    const r=3; ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+bW-r,y);ctx.quadraticCurveTo(x+bW,y,x+bW,y+r);ctx.lineTo(x+bW,y+bH);ctx.lineTo(x,y+bH);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();ctx.fill();
+    if(v){ctx.fillStyle='#888';ctx.font='9px sans-serif';ctx.textAlign='center';ctx.fillText(v,x+bW/2,y-3);}
+    ctx.fillStyle='#bbb';ctx.font='9px sans-serif';ctx.textAlign='center';ctx.fillText((labels[i]||'').toString().slice(0,5),x+bW/2,H-5);
+  });
+}
+
+// ─── PDF EXPORT ──────────────────────────
+function exportPDF(){
+  showToast('Opening PDF...');
+  const m=getLast(30);
+  const moods=m.map(e=>e.mood);
+  const a=avg(moods), sd=stdDev(moods);
+  const pat=document.getElementById('r-pattern').textContent;
+  const rows=m.slice(-14).map(e=>`<tr><td>${e.date}</td><td style="text-align:center">${e.mood}/10</td><td style="text-align:center">${e.sleep||'—'}</td><td style="text-align:center">${e.sleepQ||'—'}</td><td style="text-align:center">${e.water||0}</td><td>${(e.triggers||[]).join(', ')||'—'}</td><td>${e.note||'—'}</td></tr>`).join('');
+  const w=window.open('','_blank');
+  if(!w){showToast('Allow pop-ups to export PDF');return;}
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>MindBridge Report — ${S.name}</title>
+  <style>@import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;1,300&family=Source+Sans+3:wght@300;400;600&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}body{font-family:'Source Sans 3',sans-serif;color:#2a2a2a;background:#fff;padding:40px 48px;max-width:780px;margin:0 auto;font-size:13px}
+  h1{font-family:'Merriweather',serif;font-size:26px;font-weight:300;margin-bottom:4px}
+  .hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;padding-bottom:16px;border-bottom:2px solid #6b7c6e}
+  .logo{font-family:'Merriweather',serif;font-size:20px;font-weight:300;color:#6b7c6e}
+  .meta{text-align:right;font-size:10px;color:#888;line-height:1.6}
+  h2{font-family:'Merriweather',serif;font-size:12px;font-weight:400;text-transform:uppercase;letter-spacing:2px;color:#6b7c6e;margin-bottom:12px}
+  .sec{margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid #eee}
+  .sec:last-child{border-bottom:none}
+  .row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f5f5f5;font-size:12px}
+  .row:last-child{border-bottom:none}
+  .k{color:#888;font-weight:600;text-transform:uppercase;font-size:10px;letter-spacing:.5px}
+  .v{text-align:right;max-width:60%;font-weight:400}
+  .pat{background:#f8f6f2;border-left:3px solid #6b7c6e;padding:12px 16px;border-radius:0 8px 8px 0;font-style:italic;font-size:12px;line-height:1.8;color:#555;font-family:'Merriweather',serif;margin-top:6px}
+  table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+  th{background:#6b7c6e;color:#fff;padding:7px 8px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+  td{padding:6px 8px;border-bottom:1px solid #f0f0f0}
+  tr:nth-child(even) td{background:#faf8f5}
+  .disclaimer{background:#fffbf0;border:1px solid #e8d880;border-radius:6px;padding:10px 14px;font-size:10px;color:#665500;line-height:1.6;margin-top:20px}
+  .footer{text-align:center;margin-top:24px;font-size:10px;color:#ccc;font-style:italic}
+  @media print{body{padding:20px 28px}}</style></head><body>
+  <div class="hdr"><div><div class="logo">Mind<span style="color:#2a2a2a">Bridge</span></div><p style="font-size:10px;color:#888;margin-top:2px">Mental Health Self-Monitoring</p></div>
+  <div class="meta"><strong>CLINICAL SUMMARY REPORT</strong><br/>Generated: ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}<br/>Confidential — Patient Copy</div></div>
+  <div class="sec"><h2>Patient Information</h2>
+  <div class="row"><span class="k">Name</span><span class="v">${S.name}</span></div>
+  <div class="row"><span class="k">Age</span><span class="v">${S.age} years old</span></div>
+  <div class="row"><span class="k">Primary Goal</span><span class="v">${S.reason}</span></div>
+  <div class="row"><span class="k">Reported Conditions</span><span class="v">${S.conditions.join(', ')||'None reported'}</span></div></div>
+  <div class="sec"><h2>Statistical Summary (Last 30 Days)</h2>
+  <div class="row"><span class="k">Check-ins</span><span class="v">${m.length} days</span></div>
+  <div class="row"><span class="k">Mean Mood</span><span class="v">${a} / 10</span></div>
+  <div class="row"><span class="k">Std Deviation (σ)</span><span class="v">${sd} — ${+sd>2.5?'High variability':'Within normal range'}</span></div>
+  <div class="row"><span class="k">Primary Stressor</span><span class="v">${document.getElementById('r-stress').textContent}</span></div>
+  <div class="row"><span class="k">Avg Sleep</span><span class="v">${document.getElementById('r-sleep').textContent}</span></div>
+  <div class="row"><span class="k">Nights &lt;6h</span><span class="v">${document.getElementById('r-poor-sleep').textContent}</span></div>
+  <div class="row"><span class="k">Avg Water</span><span class="v">${document.getElementById('r-water').textContent}</span></div>
+  <div class="row"><span class="k">Physical Symptoms</span><span class="v">${document.getElementById('r-symp').textContent}</span></div></div>
+  <div class="sec"><h2>Clinical Pattern Analysis</h2><div class="pat">${pat}</div></div>
+  <div class="sec"><h2>Daily Log — Last 14 Days</h2>
+  <table><tr><th>Date</th><th>Mood</th><th>Sleep</th><th>Sleep Quality</th><th>Water</th><th>Stressors</th><th>Note</th></tr>${rows}</table></div>
+  <div class="disclaimer">⚕️ <strong>Clinical Disclaimer:</strong> This report was self-generated by the patient using MindBridge. Data reflects patient self-report and has not been independently clinically validated. For use as a supplement to — not a replacement for — clinical assessment.</div>
+  <div class="footer">MindBridge — Made by Muhammad Ali Kiani · ${new Date().toISOString()}</div>
+  <script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();
+}
+
+// ─── CHAT ────────────────────────────────
+const OFFLINE_QA=[
+  {q:['mood','feeling','low','sad','bad','score'],a:"Your mood is tracked on a 1–10 scale every check-in. Scores below 4 consistently are clinically worth discussing. Check the Analytics tab for your trend."},
+  {q:['sleep','tired','exhausted','insomnia','restless'],a:"Poor sleep directly reduces emotional regulation capacity. MindBridge tracks your sleep duration and quality. If under 6 hours regularly, this pattern will appear in your doctor's report."},
+  {q:['water','hydration','drink'],a:"Even mild dehydration causes fatigue and irritability. Your daily water is tracked in cups (250ml each). The goal is 8 cups = 2 litres. This appears in your PDF report."},
+  {q:['stress','anxiety','worried','trigger','pressure'],a:"Stress triggers are logged each check-in. Over time MindBridge identifies your most recurring stressor — this is valuable clinical data for your therapist or GP."},
+  {q:['journal','write','diary','entry'],a:"Your journal is completely private — only visible on this device. Writing about experiences reduces stress and aids clarity. Access it from the Journal tab. Journals don't appear in the doctor PDF."},
+  {q:['report','pdf','doctor','export'],a:"Go to the Report tab and tap 'Export PDF Report'. A professionally formatted clinical document opens — ready to print or share with your doctor."},
+  {q:['streak','consistent','habit'],a:"Your streak counts consecutive logged days. Consistency matters more than perfection — even a partial check-in keeps your data useful."},
+  {q:['chart','graph','trend','analytics'],a:"The Analytics tab has charts for mood, sleep, water, and stressors over 30 days. The Report tab also shows charts within the clinical PDF."},
+  {q:['help','what can you do','options','hi','hello'],a:"Hi! I'm MindBot. I can explain your data, answer questions about mental health tracking, or help you understand what to share with your doctor. Try asking about mood, sleep, water, the journal, or your report."},
+];
+function getBotReply(msg){ const l=msg.toLowerCase(); for(const q of OFFLINE_QA) if(q.q.some(k=>l.includes(k))) return q.a; return "I don't have a specific offline answer for that. Connect to the internet for AI-powered responses, or try asking about: mood, sleep, water, stress, journal, or your report."; }
+
+function toggleChat(){
+  chatOpen=!chatOpen;
+  document.getElementById('chat-panel').classList.toggle('open',chatOpen);
+  document.getElementById('chat-overlay').classList.toggle('show',chatOpen);
+  if(chatOpen&&!chatHistory.length){ addBot("Hi "+S.name+" 🌿 I'm MindBot. Ask me anything about your mental health data or how MindBridge works."); setSugs(); }
+}
+function setSugs(){
+  const sugs=["How's my mood trend?","What to tell my doctor?","Sleep & mood connection?","How to export my report?"];
+  document.getElementById('chat-sugs').innerHTML=sugs.map(s=>`<div class="csug" onclick="useSug('${s}')">${s}</div>`).join('');
+}
+function useSug(s){ document.getElementById('chat-in').value=s; sendChat(); }
+function addBot(t){ chatHistory.push({r:'bot',t}); renderChat(); }
+function renderChat(){ const c=document.getElementById('chat-msgs'); c.innerHTML=chatHistory.map(m=>`<div class="cmsg ${m.r}">${m.t}</div>`).join(''); c.scrollTop=c.scrollHeight; }
+async function sendChat(){
+  const inp=document.getElementById('chat-in'); const msg=inp.value.trim(); if(!msg) return; inp.value='';
+  chatHistory.push({r:'user',t:msg}); renderChat();
+  const c=document.getElementById('chat-msgs');
+  const ty=document.createElement('div'); ty.className='cmsg typing'; ty.id='ty';
+  ty.innerHTML='<div class="tdot"></div><div class="tdot"></div><div class="tdot"></div>';
+  c.appendChild(ty); c.scrollTop=c.scrollHeight;
+  document.getElementById('chat-st').textContent=navigator.onLine?'● Thinking...':'● Offline';
+  if(navigator.onLine){
+    try{
+      const sys=`You are MindBot, a warm and clinically grounded mental health assistant in MindBridge. User: ${S.name}, age ${S.age}. Logged ${S.entries.length} check-ins. 7-day avg mood: ${avg(getLast(7).map(e=>e.mood))}/10. Goal: ${S.reason}. Conditions: ${S.conditions.join(', ')||'none'}. Be concise, warm, supportive. Never diagnose. Always encourage professional help for serious concerns. Max 100 words.`;
+      const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:180,system:sys,messages:[{role:'user',content:msg}]})});
+      const data=await res.json(); const reply=data.content?.[0]?.text||getBotReply(msg);
+      document.getElementById('ty')?.remove(); addBot(reply);
+    }catch(e){ document.getElementById('ty')?.remove(); addBot(getBotReply(msg)); }
+  } else {
+    setTimeout(()=>{ document.getElementById('ty')?.remove(); addBot(getBotReply(msg)); document.getElementById('chat-st').textContent='● Offline'; },700);
+  }
+}
+
+// ─── UTILS ───────────────────────────────
+function todayStr(){ return new Date().toISOString().split('T')[0]; }
+function yesterday(){ const d=new Date(); d.setDate(d.getDate()-1); return d.toISOString().split('T')[0]; }
+function fmtDate(d){ return d.toISOString().split('T')[0]; }
+function fmtDateShort(d){ return d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}); }
+function fmtDateLong(d){ return d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
+function dayDiff(a,b){ return (new Date(a)-new Date(b))/86400000; }
+function getLast(n){ const d=new Date(); d.setDate(d.getDate()-n); return S.entries.filter(e=>new Date(e.date)>=d).sort((a,b)=>a.date.localeCompare(b.date)); }
+function avg(arr){ if(!arr.length) return '—'; return (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(1); }
+function stdDev(arr){ if(arr.length<2) return '—'; const a=arr.reduce((s,v)=>s+v,0)/arr.length; return Math.sqrt(arr.reduce((s,v)=>s+(v-a)*(v-a),0)/arr.length).toFixed(2); }
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+
+// ─── INIT ────────────────────────────────
+load();
+if(S.onboarded){
+  document.getElementById('screen-onboard').classList.remove('active');
+  document.getElementById('bnav').style.display='flex';
+  document.getElementById('chat-fab').style.display='flex';
+  showScreen('checkin');
+}
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
